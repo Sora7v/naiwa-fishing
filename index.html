@@ -5741,6 +5741,16 @@
     border-color: #C084FC;
     box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.55), 0 0 8px rgba(56, 189, 248, 0.35);
   }
+  .codex-scene-pill.is-current {
+    box-shadow: 0 0 0 2px #38BDF8, 0 2px 8px rgba(56, 189, 248, 0.45);
+  }
+  .codex-scene-pill.is-current::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #38BDF8;
+    box-shadow: 0 0 4px rgba(56, 189, 248, 0.9);
+    flex: 0 0 auto;
+  }
   .codex-pill-cnt {
     font-size: 9.5px;
     opacity: 0.85;
@@ -19177,7 +19187,8 @@
     } else if (target === 'tank') {
       if (dirtyTabs.tank) { renderTankTab(); dirtyTabs.tank = false; }
     } else if (target === 'codex') {
-      if (dirtyTabs.codex) { renderCodexTab(); dirtyTabs.codex = false; }
+      codexSelectedSceneId = ALL_SCENES.some(s => s.id === state.currentScene) ? state.currentScene : TUTORIAL_SCENE_ID;
+      renderCodexTab(); dirtyTabs.codex = false;
     } else if (target === 'fish') {
       syncHeaderHeightVar();
       syncModalStack();
@@ -20079,11 +20090,12 @@
     if (dom.codexSceneStrip) {
       dom.codexSceneStrip.innerHTML = ALL_SCENES.map(sc => {
         const active = sc.id === codexSelectedSceneId;
+        const isCurrent = sc.id === state.currentScene;
         const tier = getSceneBorderTier(sc.id);
         const cnt = getSceneCodexCount(sc.id);
         const tierCls = tier === 'rainbow' ? ' tier-rainbow' : (tier === 'gold' ? ' tier-gold' : '');
         return `
-          <button type="button" class="codex-scene-pill${active ? ' active' : ''}${tierCls}" data-codex-scene="${sc.id}" role="tab" aria-selected="${active ? 'true' : 'false'}">
+          <button type="button" class="codex-scene-pill${active ? ' active' : ''}${isCurrent ? ' is-current' : ''}${tierCls}" data-codex-scene="${sc.id}" role="tab" aria-selected="${active ? 'true' : 'false'}"${isCurrent ? ' title="当前所在水域"' : ''}>
             ${renderSceneIcon(sc.id, 13)}
             <span>${sc.name}</span>
             <span class="codex-pill-cnt">${cnt}/${sc.fish.length}</span>
@@ -20092,6 +20104,10 @@
       }).join('');
     }
 
+    if (dom.codexSceneStrip) {
+      const actPill = dom.codexSceneStrip.querySelector('.codex-scene-pill.active');
+      if (actPill) actPill.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    }
     const sc = SCENE_MAP[codexSelectedSceneId] || ALL_SCENES[0];
     const unlocked = state.unlockedScenes.includes(sc.id);
     const nonHiddenCnt = getSceneNonHiddenCodexCount(sc.id);
