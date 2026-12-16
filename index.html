@@ -19912,14 +19912,7 @@
       dom.batchSellDrawer.classList.toggle('is-collapsed', !batchSellExpanded);
     }
 
-    if (dom.toggleBatchSellBtn) {
-    dom.toggleBatchSellBtn.addEventListener('click', () => {
-      batchSellExpanded = !batchSellExpanded;
-      SFX.uiClick();
-      renderBasketTab();
-    });
-  }
-  if (dom.batchRarityGrid) {
+    if (dom.batchRarityGrid) {
       dom.batchRarityGrid.innerHTML = RARITY_ORDER.map(r => {
         const info = RARITY_INFO[r];
         const checked = selectedSet.has(r);
