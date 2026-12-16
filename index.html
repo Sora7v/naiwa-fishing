@@ -7374,7 +7374,7 @@
               <line x1="14.2" y1="15.4" x2="17.2" y2="15.4" stroke="#B67A3E" stroke-width="1.4" stroke-linecap="round"/>
             </svg>
           </span>
-          <span class="hud-cap-val" id="hudCodexText">0/330</span>
+          <span class="hud-cap-val" id="hudCodexText">0/334</span>
         </span>
       </button>
     </div>
@@ -7823,7 +7823,7 @@
             </div>
           </div>
           <div class="codex-top-right">
-            <div class="codex-total-num" id="codexTotalText">0 / 330</div>
+            <div class="codex-total-num" id="codexTotalText">0 / 334</div>
             <div class="codex-total-pct" id="codexPctText">收集度 0%</div>
           </div>
         </div>
@@ -9419,7 +9419,7 @@
       if (!sc.isTutorial) FORMAL_FISH_SET.add(f.id);
     }
   }
-  const TOTAL_SPECIES = FORMAL_FISH_SET.size;
+  const TOTAL_SPECIES = Object.keys(FISH_MAP).length; // 334 incl. 4 tutorial fish
 
   /* =========================================================
      2. PERSISTENT STATE (localStorage Only + Legacy Migration)
@@ -10076,7 +10076,7 @@
   }
 
   function getCodexCount() {
-    return Object.keys(state.codex).filter(id => FORMAL_FISH_SET.has(id)).length;
+    return Object.keys(state.codex).filter(id => FISH_MAP[id]).length;
   }
 
   function getSceneCodexCount(sceneId) {
