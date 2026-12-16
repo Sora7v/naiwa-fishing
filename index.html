@@ -16176,6 +16176,14 @@
       }
     } else {
       const weights = computeCatchWeights(grade, baitId, null, { includeUpgrades: true, includeHiddenBonuses: true });
+      // Codex completion pity: rarities with uncaught species in this scene get a weight boost
+      // proportional to how many of that rarity are still missing (hidden excluded, rate unchanged).
+      for (const r of ['common', 'rare', 'scarce', 'epic', 'legendary', 'mythic']) {
+        const poolR = sc.fish.filter(f => f.rarity === r);
+        if (!poolR.length) continue;
+        const missing = poolR.filter(f => !state.codex[f.id]).length;
+        if (missing > 0) weights[r] *= 1 + (missing / poolR.length) * 1.5;
+      }
       const rarities = ['hidden', 'mythic', 'legendary', 'epic', 'scarce', 'rare', 'common'];
       const total = rarities.reduce((sum, r) => sum + weights[r], 0);
       let roll = Math.random() * total;
@@ -16188,7 +16196,15 @@
         roll -= weights[r];
       }
       const pool = sc.fish.filter(f => f.rarity === chosenRarity);
-      fish = pool.length ? pool[Math.floor(Math.random() * pool.length)] : sc.fish[0];
+      if (pool.length) {
+        // Within the rarity, uncaught species are weighted 4x so the codex fills in steadily.
+        const entries = pool.map(f => ({ f, w: state.codex[f.id] ? 1 : 4 }));
+        let rr = Math.random() * entries.reduce((sum, e) => sum + e.w, 0);
+        fish = entries[entries.length - 1].f;
+        for (const e of entries) { if (rr < e.w) { fish = e.f; break; } rr -= e.w; }
+      } else {
+        fish = sc.fish[0];
+      }
     }
 
     // Hidden fish is ALWAYS Premium (not affected by crit rate); other rarities roll crit -> Premium (3x gold & diamond!)
