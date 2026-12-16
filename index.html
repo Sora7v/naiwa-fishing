@@ -5512,9 +5512,10 @@
   .put-tank-btn.compact {
     height: 36px;
     min-height: 36px;
-    width: 34px;
+    width: auto;
     min-width: 34px;
-    padding: 0;
+    padding: 0 8px;
+    gap: 4px;
     border-radius: 9px;
     display: inline-flex;
     align-items: center;
@@ -17942,7 +17943,7 @@
                   </div>
                   <div class="basket-meta"><span>${scName}${mStr ? ` · ${mStr}` : ''}</span>${buffIcons}</div>
                 </div>
-                <button type="button" class="put-tank-btn compact" data-put-tank="${item.uid}" title="放入鱼缸" ${tankFull ? 'disabled style="opacity:0.5;cursor:not-allowed"' : ''}>${UI_ICONS.tankIco}</button>
+                <button type="button" class="put-tank-btn compact" data-put-tank="${item.uid}" title="放入鱼缸" ${tankFull ? 'disabled style="opacity:0.5;cursor:not-allowed"' : ''}>${UI_ICONS.tankIco}<span>放入鱼缸</span></button>
               </div>
             `;
           }).join('')
@@ -20029,7 +20030,7 @@
           </div>
           <div class="basket-item-actions inline-acts">
             <button class="sell-one-btn compact${dYield > 0 ? ' has-diamond' : ''}" data-sell-uid="${item.uid}" title="卖出得 ${formatCoinsExact(item.price)} 金币${dYield > 0 ? ` + ${dYield} 钻` : ''}">${sellLabel}</button>
-            <button type="button" class="put-tank-btn compact" data-put-tank="${item.uid}" title="放入鱼缸">${UI_ICONS.tankIco}</button>
+            <button type="button" class="put-tank-btn compact" data-put-tank="${item.uid}" title="放入鱼缸">${UI_ICONS.tankIco}<span>放入鱼缸</span></button>
           </div>
         </div>
       `;
