@@ -20671,7 +20671,7 @@
           <span>本地存档</span>
           <span class="settings-save-pill">${savePillText}</span>
         </div>
-        <div class="settings-version-bar" id="settingsVersionBar" data-secret-version="1" style="user-select:none;-webkit-user-select:none;">
+        <div class="settings-version-bar" id="settingsVersionBar" style="user-select:none;-webkit-user-select:none;">
           <span>奶蛙钓鱼记 · 单文件版</span>
           <span>${GAME_VERSION}</span>
         </div>
@@ -21628,10 +21628,6 @@
           openModal('announceModal');
           return;
         }
-      }
-      const verBar = e.target.closest('[data-secret-version]');
-      if (verBar) {
-        handleSecretVersionTap();
       }
     });
 
