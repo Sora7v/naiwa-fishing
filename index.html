@@ -5738,8 +5738,16 @@
     box-shadow: 0 0 0 1px rgba(245, 178, 30, 0.45);
   }
   .codex-scene-pill.tier-rainbow {
-    border-color: #C084FC;
-    box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.55), 0 0 8px rgba(56, 189, 248, 0.35);
+    border: 2px solid transparent;
+    background:
+      linear-gradient(rgba(14, 44, 74, 0.92), rgba(14, 44, 74, 0.92)) padding-box,
+      linear-gradient(90deg, #FF6B9D, #FFD646, #4ADE80, #38BDF8, #C084FC, #FF6B9D) border-box;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+  }
+  .codex-scene-pill.tier-rainbow.active {
+    background:
+      linear-gradient(180deg, #FFF7DC 0%, #FFE49E 100%) padding-box,
+      linear-gradient(90deg, #FF6B9D, #FFD646, #4ADE80, #38BDF8, #C084FC, #FF6B9D) border-box;
   }
   .codex-scene-pill.is-current {
     box-shadow: 0 0 0 2px #38BDF8, 0 2px 8px rgba(56, 189, 248, 0.45);
@@ -7247,6 +7255,13 @@
       <stop offset="76%" stop-color="#38BDF8"/>
       <stop offset="100%" stop-color="#C084FC"/>
     </linearGradient>
+    <!-- Crit impact burst icon gradient (shared, zero ID collision) -->
+    <radialGradient id="uiCritBurstGrad" cx="46%" cy="44%" r="58%">
+      <stop offset="0%" stop-color="#FFF5B8"/>
+      <stop offset="40%" stop-color="#FFA01C"/>
+      <stop offset="76%" stop-color="#F04422"/>
+      <stop offset="100%" stop-color="#D62828"/>
+    </radialGradient>
   </defs>
 </svg>
 <div class="app-shell" id="appShell">
@@ -8006,7 +8021,7 @@
         <div class="modal-head-left"></div>
         <div class="modal-title-wrap">
           <div class="modal-title">
-            <span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17"><polygon points="10,2 17.4,10 10,18 2.6,10" fill="url(#fishRainbowAccent)" stroke="#552D11" stroke-width="1.4" stroke-linejoin="round"/><polygon points="10,5.2 14,10 10,14.8 6,10" fill="#FFFFFF" opacity="0.45"/></svg></span>
+            <span class="ui-ico" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17"><path d="M10 1.2 L12.5 7.5 L18.8 10 L12.5 12.5 L10 18.8 L7.5 12.5 L1.2 10 L7.5 7.5 Z" fill="url(#fishRainbowAccent)" stroke="#6B3C02" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.7" fill="#FFFDF4"/></svg></span>
             <span>隐藏钓获</span>
           </div>
         </div>
@@ -8608,7 +8623,7 @@
   const ROD_UPGRADE_SPECS = [
     { key: 'wait', name: '等待缩短', perLv: 2,  sign: '-', unit: '%', icon: 'bolt',      desc: '每级 -2% 等待（满 -10%）' },
     { key: 'rare', name: '稀有加成', perLv: 10, sign: '+', unit: '%', icon: 'spark',     desc: '每级 +10% 稀有（满 +50%）' },
-    { key: 'crit', name: '暴击强化', perLv: 1,  sign: '+', unit: '%', icon: 'sparkGold', desc: '每级 +1% 暴击（满 +5%）' },
+    { key: 'crit', name: '暴击强化', perLv: 1,  sign: '+', unit: '%', icon: 'crit',      desc: '每级 +1% 暴击（满 +5%）' },
     { key: 'gold', name: '金币收益', perLv: 5,  sign: '+', unit: '%', icon: 'coin',      desc: '每级 +5% 售价（满 +25%）' }
   ];
   const TOTAL_CRIT_CAP = 60;
@@ -16556,10 +16571,10 @@
         showToast(`罕见：${premTag}${c.fish.name}`, 'good', 'gem');
       } else if (c.fish.rarity === 'rare') {
         SFX.catchRare();
-        if (effectivePrem) showToast(`暴击精品：${c.fish.name}`, 'gold', 'sparkGold');
+        if (effectivePrem) showToast(`暴击精品：${c.fish.name}`, 'gold', 'crit');
       } else {
         SFX.catchCommon();
-        if (effectivePrem) showToast(`暴击精品：${c.fish.name}`, 'gold', 'sparkGold');
+        if (effectivePrem) showToast(`暴击精品：${c.fish.name}`, 'gold', 'crit');
       }
 
       if (msRes.items.length > 0) {
@@ -17695,8 +17710,8 @@
     const mult = isPremium ? TANK_PREMIUM_MULT : 1;
     const chips = [];
     if (spec.gold > 0) chips.push(`<span class="tank-buff-mini" title="金币加成">${UI_ICONS.coin}<span>+${(spec.gold * mult).toFixed(1)}%</span></span>`);
-    if (spec.crit > 0) chips.push(`<span class="tank-buff-mini" title="暴击加成">${UI_ICONS.sparkGold}<span>+${(spec.crit * mult).toFixed(1)}%</span></span>`);
-    if (spec.hidden > 0) chips.push(`<span class="tank-buff-mini" title="隐藏加成">${UI_ICONS.prism}<span>+${(spec.hidden * mult).toFixed(2)}%</span></span>`);
+    if (spec.crit > 0) chips.push(`<span class="tank-buff-mini" title="暴击加成">${UI_ICONS.crit}<span>+${(spec.crit * mult).toFixed(1)}%</span></span>`);
+    if (spec.hidden > 0) chips.push(`<span class="tank-buff-mini" title="隐藏加成">${UI_ICONS.hiddenStar}<span>+${(spec.hidden * mult).toFixed(2)}%</span></span>`);
     return chips.join('');
   }
 
@@ -17807,7 +17822,7 @@
       dom.tankBuffSummary.innerHTML = `
         <div class="tank-buff-grid">
           <div class="tank-buff-cell" title="暴击加成（总暴击 ${totalCrit.toFixed(1)}%）">
-            <div class="tank-buff-k">${UI_ICONS.sparkGold}</div>
+            <div class="tank-buff-k">${UI_ICONS.crit}</div>
             <div class="tank-buff-v">+${tb.critPct.toFixed(1)}%</div>
           </div>
           <div class="tank-buff-cell" title="金币加成">
@@ -17815,7 +17830,7 @@
             <div class="tank-buff-v">+${tb.goldPct.toFixed(1)}%</div>
           </div>
           <div class="tank-buff-cell" title="隐藏概率加成">
-            <div class="tank-buff-k">${UI_ICONS.prism}</div>
+            <div class="tank-buff-k">${UI_ICONS.hiddenStar}</div>
             <div class="tank-buff-v">+${tb.hiddenPct.toFixed(2)}%</div>
           </div>
         </div>
@@ -18064,6 +18079,7 @@
     bolt: `<svg viewBox="0 0 20 20" width="15" height="15" style="flex-shrink:0"><path d="M11.6 1.8 L4.6 10.6 H9.5 L8.2 18.2 L15.6 8.8 H10.6 Z" fill="#FFE254" stroke="#6B3C02" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
     spark: `<svg viewBox="0 0 20 20" width="14" height="14" style="flex-shrink:0"><polygon points="10,1.6 12.4,7 18.2,7.6 13.8,11.6 15,17.4 10,14.4 5,17.4 6.2,11.6 1.8,7.6 7.6,7" fill="#63CAFF" stroke="#0E447E" stroke-width="1.3" stroke-linejoin="round"/></svg>`,
     sparkGold: `<svg viewBox="0 0 20 20" width="15" height="15" style="flex-shrink:0"><path d="M10 1.4 L12.3 7.5 L18.6 9.8 L12.3 12.1 L10 18.4 L7.7 12.1 L1.4 9.8 L7.7 7.5 Z" fill="#FFE468" stroke="#7A4202" stroke-width="1.3" stroke-linejoin="round"/><circle cx="10" cy="9.8" r="2" fill="#FFFDF4"/></svg>`,
+    crit: `<svg viewBox="0 0 20 20" width="15" height="15" style="flex-shrink:0"><path d="M12.1 1.4 L13.2 5.6 L16.9 6.0 L15.5 9.4 L18.6 12.5 L14.2 13.4 L13.8 17.1 L10.6 15.5 L7.5 18.6 L6.6 14.2 L2.9 13.8 L4.5 10.6 L1.4 7.5 L5.8 6.6 L6.2 2.9 L9.4 4.5 Z" fill="url(#uiCritBurstGrad)" stroke="#7C190F" stroke-width="1.3" stroke-linejoin="round"/><circle cx="10" cy="10" r="3.45" fill="#FFFDF2" stroke="#7C190F" stroke-width="1.05"/><circle cx="10" cy="10" r="1.55" fill="#DC2626"/><circle cx="9.45" cy="9.45" r="0.45" fill="#FFE8B6" opacity="0.9"/></svg>`,
     shield: `<svg viewBox="0 0 20 20" width="14" height="14" style="flex-shrink:0"><path d="M10 2 L16.8 4.6 V9.8 C16.8 14 13.8 16.8 10 18.2 C6.2 16.8 3.2 14 3.2 9.8 V4.6 Z" fill="#7CEB62" stroke="#185E1C" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.2 10 L9.2 12 L13.2 7.8" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     bgmOn: `<svg viewBox="0 0 24 24" width="18" height="18" style="flex-shrink:0"><path d="M9.6 17.5 V6.8 L18.6 5 V15.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 10.2 L18.6 8.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="7.2" cy="17.8" r="2.7" fill="#FFE680" stroke="currentColor" stroke-width="1.5"/><circle cx="16.2" cy="15.6" r="2.7" fill="#FFE680" stroke="currentColor" stroke-width="1.5"/></svg>`,
     bgmOff: `<svg viewBox="0 0 24 24" width="18" height="18" style="flex-shrink:0"><path d="M9.6 17.5 V6.8 L18.6 5 V15.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/><circle cx="7.2" cy="17.8" r="2.6" fill="currentColor" opacity="0.45"/><circle cx="16.2" cy="15.6" r="2.6" fill="currentColor" opacity="0.45"/><line x1="4" y1="4.4" x2="20" y2="19.6" stroke="#D93B2B" stroke-width="2.3" stroke-linecap="round"/></svg>`,
@@ -18085,6 +18101,7 @@
     crown: `<svg viewBox="0 0 20 20" width="15" height="15" style="flex-shrink:0"><path d="M3 15 L4.2 6.8 L8 10.4 L10 4.6 L12 10.4 L15.8 6.8 L17 15 Z" fill="#FFD646" stroke="#7A4202" stroke-width="1.4" stroke-linejoin="round"/><rect x="3.5" y="14.6" width="13" height="2.4" rx="1" fill="#F09C10" stroke="#7A4202" stroke-width="1.1"/></svg>`,
     flame: `<svg viewBox="0 0 20 20" width="15" height="15" style="flex-shrink:0"><path d="M10.4 2.2 C13.2 5.6 15.8 8.2 15.8 12 C15.8 15.2 13.2 17.6 10 17.6 C6.8 17.6 4.2 15.2 4.2 12 C4.2 9.4 5.8 7.5 7.4 6.2 C7.3 7.8 8.2 8.8 9 9.2 C8.8 6.8 9.4 4.2 10.4 2.2 Z" fill="#FF6448" stroke="#7C190F" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 10.6 C11.6 12.2 12.2 13.4 12.2 14.6 C12.2 15.9 11.2 16.8 10 16.8 C8.8 16.8 7.8 15.9 7.8 14.6 C7.8 13.4 8.6 12.2 10 10.6 Z" fill="#FFE66D"/></svg>`,
     gem: `<svg viewBox="0 0 20 20" width="15" height="15" style="flex-shrink:0"><polygon points="6.2,3.4 13.8,3.4 17.4,8 10,17.2 2.6,8" fill="#5BC4FF" stroke="#0E4582" stroke-width="1.4" stroke-linejoin="round"/><polyline points="2.8,8 17.2,8" stroke="#D8F3FF" stroke-width="1.2"/><polyline points="6.4,3.6 10,17 13.6,3.6" fill="none" stroke="#1E68B8" stroke-width="1"/></svg>`,
+    hiddenStar: `<svg viewBox="0 0 20 20" width="15" height="15" style="flex-shrink:0"><path d="M10 1.2 L12.5 7.5 L18.8 10 L12.5 12.5 L10 18.8 L7.5 12.5 L1.2 10 L7.5 7.5 Z" fill="url(#fishRainbowAccent)" stroke="#6B3C02" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10" cy="10" r="1.7" fill="#FFFDF4"/></svg>`,
     prism: `<svg viewBox="0 0 20 20" width="15" height="15" style="flex-shrink:0"><polygon points="10,2 17.4,10 10,18 2.6,10" fill="url(#fishRainbowAccent)" stroke="#552D11" stroke-width="1.3" stroke-linejoin="round"/><polygon points="10,5.2 14,10 10,14.8 6,10" fill="#FFFFFF" opacity="0.45"/></svg>`,
     trophy: `<svg viewBox="0 0 20 20" width="15" height="15" style="flex-shrink:0"><path d="M5.5 3.6 H14.5 V8.2 C14.5 11 12.5 12.8 10 13.2 C7.5 12.8 5.5 11 5.5 8.2 Z" fill="#FFD646" stroke="#6B3C02" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 5 H3.2 C3.2 7.5 4.2 9.2 6 9.4 M14.5 5 H16.8 C16.8 7.5 15.8 9.2 14 9.4" fill="none" stroke="#E89D12" stroke-width="1.7" stroke-linecap="round"/><rect x="8.6" y="13" width="2.8" height="2.6" fill="#D98A0C"/><rect x="6.2" y="15.4" width="7.6" height="2.2" rx="1" fill="#A65E08" stroke="#552D11" stroke-width="1"/></svg>`,
     check: `<svg viewBox="0 0 16 16" width="12" height="12" style="flex-shrink:0"><path d="M3 8.4 L6.4 11.8 L13.2 4.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -19441,8 +19458,8 @@
       const bTier = getCurrentBasketTier();
       dom.baitStatsRow.innerHTML = `
         <div class="bait-stats-left">
-          <span class="bait-stat-chip crit-chip" title="暴击精品率">${UI_ICONS.sparkGold}<strong>${critPct.toFixed(1)}%</strong></span>
-          <span class="bait-stat-chip hidden-chip" title="隐藏鱼概率">${UI_ICONS.prism}<strong>${hiddenInfo.total.toFixed(2)}%</strong></span>
+          <span class="bait-stat-chip crit-chip" title="暴击精品率">${UI_ICONS.crit}<strong>${critPct.toFixed(1)}%</strong></span>
+          <span class="bait-stat-chip hidden-chip" title="隐藏鱼概率">${UI_ICONS.hiddenStar}<strong>${hiddenInfo.total.toFixed(2)}%</strong></span>
           <span class="bait-stat-chip" title="鱼篓 Lv.${bTier.tier}/${BASKET_TIERS.length} · 容量 ${state.basket.length}/${bTier.cap}">${UI_ICONS.basketIco}<strong>${state.basket.length}/${bTier.cap}</strong></span>
         </div>
         <button type="button" class="bait-wish-link" data-open-wish="1" title="打开许愿池">
@@ -20595,7 +20612,7 @@
             </div>
 
             <div class="rod-attr-row">
-              <div class="rod-attr-label">${UI_ICONS.sparkGold}<span>暴击</span></div>
+              <div class="rod-attr-label">${UI_ICONS.crit}<span>暴击</span></div>
               <div class="rod-attr-track">
                 <div class="rod-attr-fill" style="width:${Math.max(critPctBar, 10)}%"></div>
                 <span class="rod-attr-pct-pill">${previewTotalCrit.toFixed(1)}%</span>
@@ -21026,7 +21043,7 @@
           <button type="button" class="dev-btn teal" data-dev-action="unlockAll">${UI_ICONS.map}<span>解锁全部场景</span></button>
           <button type="button" class="dev-btn teal" data-dev-action="fillCodex">${UI_ICONS.codexBook}<span>全图鉴 (${TOTAL_SPECIES})</span></button>
           <button type="button" class="dev-btn gold" data-dev-action="addBaits">${UI_ICONS.baitBag}<span>全饵料 +20</span></button>
-          <button type="button" class="dev-btn teal" data-dev-action="previewHidden">${UI_ICONS.prism}<span>预览隐藏弹窗</span></button>
+          <button type="button" class="dev-btn teal" data-dev-action="previewHidden">${UI_ICONS.hiddenStar}<span>预览隐藏弹窗</span></button>
           <button type="button" class="dev-btn gold" data-dev-action="grantAllHidden" style="grid-column:span 2;">${UI_ICONS.sparkGold}<span>一键获取全部隐藏精品 (15条)</span></button>
         </div>
       </div>
@@ -21191,11 +21208,11 @@
     const cap = getBasketCapacity();
     const overflowHint = state.basket.length > cap ? `（鱼篓暂存 ${state.basket.length}/${cap}）` : '';
     if (added > 0 && skipped > 0) {
-      showToast(`已获 ${added} 条隐藏精品，跳过已有 ${skipped} 条${overflowHint}`, 'gold', 'prism');
+      showToast(`已获 ${added} 条隐藏精品，跳过已有 ${skipped} 条${overflowHint}`, 'gold', 'hiddenStar');
     } else if (added > 0) {
-      showToast(`已获取全部 ${added} 条隐藏精品并点亮图鉴！${overflowHint}`, 'gold', 'prism');
+      showToast(`已获取全部 ${added} 条隐藏精品并点亮图鉴！${overflowHint}`, 'gold', 'hiddenStar');
     } else {
-      showToast(`全部 ${skipped} 条隐藏精品均已拥有，已跳过`, '', 'prism');
+      showToast(`全部 ${skipped} 条隐藏精品均已拥有，已跳过`, '', 'hiddenStar');
     }
   }
 
