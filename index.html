@@ -8669,14 +8669,17 @@
 
   // Aquarium / Fish Tank Buff System, 16 Region-Exclusive Free Decors & v2.3.0 Gold Upgrades
   const TANK_MAX_FISH_DEFAULT = 12;
-  const TANK_MAX_FISH_MAX = 24;
+  const TANK_MAX_FISH_MAX = 30;
   const TANK_CAP_STEPS = [
     { target: 14, cost: 20000 },
     { target: 16, cost: 80000 },
     { target: 18, cost: 250000 },
     { target: 20, cost: 700000 },
     { target: 22, cost: 1800000 },
-    { target: 24, cost: 4000000 }
+    { target: 24, cost: 4000000 },
+    { target: 26, cost: 8000000 },
+    { target: 28, cost: 15000000 },
+    { target: 30, cost: 28000000 }
   ];
   const TANK_DECOR_AMP_LEVELS = [
     { lv: 0, perDecor: 0.05, cost: 0,       label: '+5%/件' },
@@ -8768,7 +8771,7 @@
     epic:      { gold: 0,   crit: 0.5, hidden: 0    },
     legendary: { gold: 0,   crit: 1.0, hidden: 0    },
     mythic:    { gold: 0,   crit: 2.0, hidden: 0    },
-    hidden:    { gold: 0,   crit: 3.0, hidden: 0.15 }
+    hidden:    { gold: 2.0, crit: 3.0, hidden: 0.15 }
   };
   const TANK_PREMIUM_MULT = 1.5;
   const TANK_BUFF_CAPS = {
@@ -10249,10 +10252,10 @@
     const ampPer = getTankDecorAmpPer();
     const maxDecorMult = 1 + TANK_DECORS.length * ampPer;
     const rawGold = Math.round((TANK_BUFF_CAPS.rawGold + capSteps * 1.0) * 10) / 10;
-    const rawCrit = Math.round((TANK_BUFF_CAPS.rawCrit + capSteps * 0.5) * 10) / 10;
+    const rawCrit = Infinity; // 暴击无上限 (2026-12-18)
     const rawHidden = Math.round((TANK_BUFF_CAPS.rawHidden + capSteps * 0.05) * 100) / 100;
     const finalGold = Math.round(rawGold * maxDecorMult * 10) / 10;
-    const finalCrit = Math.min(25.0, Math.round(rawCrit * maxDecorMult * 10) / 10);
+    const finalCrit = Infinity; // 暴击无上限
     const finalHidden = Math.min(2.60, Math.round(rawHidden * maxDecorMult * 100) / 100);
     return { rawGold, rawCrit, rawHidden, finalGold, finalCrit, finalHidden, maxDecorMult: Math.round(maxDecorMult * 100) / 100 };
   }
@@ -10363,7 +10366,7 @@
     const rs = getEffectiveRodStats(rodOverride, includeUpgrades);
     const tb = includeTank ? getTankBonuses() : { critPct: 0 };
     const raw = rs.rodCritRate + (tb.critPct || 0);
-    return Math.min(TOTAL_CRIT_CAP, Math.round(raw * 10) / 10);
+    return Math.round(raw * 10) / 10; // 总暴击无上限 (2026-12-18)
   }
 
   // Wishing Pool diminishing-gain calculators (separate Fish & Gold sub-pools that stack directly)
@@ -17868,7 +17871,7 @@
               <div class="tank-up-title">${UI_ICONS.tankIco}<span>鱼缸展示位扩容</span></div>
               <span class="tank-up-badge">${tankCap} / ${TANK_MAX_FISH_MAX} 位</span>
             </div>
-            <div class="tank-up-desc">每次扩容 +2 展示位，并同步提高鱼缸基础增益上限（当前终值上限：金 +${tb.caps.finalGold.toFixed(1)}% · 暴 +${tb.caps.finalCrit.toFixed(1)}% · 隐 +${tb.caps.finalHidden.toFixed(2)}%）。</div>
+            <div class="tank-up-desc">每次扩容 +2 展示位，并同步提高鱼缸基础增益上限（当前终值上限：金 +${tb.caps.finalGold.toFixed(1)}% · 暴 无上限 · 隐 +${tb.caps.finalHidden.toFixed(2)}%）。</div>
             <div class="tank-up-steps">${capStepsHtml}</div>
             ${nextCap
               ? `<button type="button" class="ui-btn ui-btn-yellow" data-tank-upgrade="cap" ${canBuyCap ? '' : 'disabled'}>${UI_ICONS.coin}<span>扩至 ${nextCap.target} 位（消耗 ${formatCoins(nextCap.cost)} 金）</span></button>`
@@ -20502,7 +20505,7 @@
               </div>
               <span class="rod-status-chip equipped">总暴击 ${curTotalCrit.toFixed(1)}%</span>
             </div>
-            <div class="temper-rule-banner compact">换竿保留 · 总暴击上限 ${TOTAL_CRIT_CAP}%</div>
+            <div class="temper-rule-banner compact">换竿保留 · 总暴击无上限</div>
             <div class="attr-up-grid">${attrCardsHtml}</div>
           </div>
           ${carouselBlock}
@@ -20792,7 +20795,7 @@
         <div class="prob-crit-top">
           <div class="prob-hidden-left">
             ${renderPremiumPill(false)}
-            <span style="font-size:11.5px;font-weight:900;color:#78350F;">暴击率（上限 ${TOTAL_CRIT_CAP}%）</span>
+            <span style="font-size:11.5px;font-weight:900;color:#78350F;">暴击率（无上限）</span>
           </div>
           <span class="prob-crit-val">${totalCrit.toFixed(1)}%</span>
         </div>
