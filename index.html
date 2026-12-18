@@ -6011,9 +6011,12 @@
   /* Batch Sell Protection Bar (Item 12) */
   .batch-protect-bar {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(4, 1fr);
     gap: 5px;
   }
+  .batch-protect-bar .bp-wide { grid-column: 1 / -1; }
+  .batch-protect-chip.bp-opt { justify-content: center; text-align: center; padding: 5px 3px; }
+  .batch-protect-chip.bp-opt:not(.is-on) { border-color: var(--border); background: rgba(255,255,255,.75); color: var(--text-sub); }
   .batch-protect-chip {
     border: 1.5px solid #22A86B;
     background: linear-gradient(180deg, #F0FDF4 0%, #DCFCE7 100%);
@@ -6454,7 +6457,8 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    row-gap: 3px;
   }
   .basket-up-badge {
     display: inline-flex;
@@ -7842,7 +7846,7 @@
   const STORAGE_KEY = 'naiwa_fishing_save_v1';
   const WINDOW_NAME_PREFIX = 'NAIWA_SAVE_V1:';
   const SEEN_ANNOUNCE_KEY = 'naiwa_seen_announce_version';
-  const GAME_VERSION = 'v3.0.0';
+  const GAME_VERSION = 'v3.0.1';
   const TUTORIAL_SCENE_ID = 'tutorial_creek';
   const LEGACY_ROD_MIGRATION_MAP = { 1: 1, 2: 3, 3: 5, 4: 8, 5: 10, 6: 13, 7: 16, 8: 20 };
   const LEGACY_TEMPER_COSTS = [50, 80, 120, 165, 215, 270, 330, 390, 445, 500];
@@ -8060,9 +8064,9 @@
     rare: 0,
     scarce: 0,
     epic: 1,
-    legendary: 6,
-    mythic: 12,
-    hidden: 25
+    legendary: 4,
+    mythic: 8,
+    hidden: 18
   };
   const LEGACY_MIGRATION_DIAMONDS = 5;
 
@@ -8249,9 +8253,9 @@
       effectTag: '极品 ×13', desc: '紫韵深水秘饵, 强吸极品大鱼', mult: baitMultOf('epic') },
     { id: 'legend', rarityKey: 'legendary', name: '玄品饵', shortName: '玄品', icon: 'legend', price: 1500, infinite: false,
       effectTag: '玄品 ×16', desc: '鎏金星辉饵, 玄品巨物也忍不住', mult: baitMultOf('legendary') },
-    { id: 'mythic', rarityKey: 'mythic', name: '仙品饵', shortName: '仙品', icon: 'mythic', price: 6000, infinite: false,
+    { id: 'mythic', rarityKey: 'mythic', name: '仙品饵', shortName: '仙品', icon: 'mythic', price: 2, currency: 'diamond', infinite: false,
       effectTag: '仙品 ×22', desc: '天穹秘萃, 专钓仙品', mult: baitMultOf('mythic') },
-    { id: 'hidden', rarityKey: 'hidden', name: '神品饵', shortName: '神品', icon: 'hidden', price: 2, currency: 'diamond', infinite: false,
+    { id: 'hidden', rarityKey: 'hidden', name: '神品饵', shortName: '神品', icon: 'hidden', price: 6, currency: 'diamond', infinite: false,
       effectTag: '神品 ×10', desc: '星尘虹珠, 神品鱼的命门', mult: baitMultOf('hidden') }
   ];
   const BAIT_MAP = Object.fromEntries(BAITS.map(b => [b.id, b]));
@@ -8279,9 +8283,9 @@
     { tier: 10, cap: 500,  target: 500,  cost: 500000,   mult: 1.18 },
     { tier: 11, cap: 650,  target: 650,  cost: 900000,   mult: 1.21 },
     { tier: 12, cap: 850,  target: 850,  cost: 1600000,  mult: 1.24 },
-    { tier: 13, cap: 1200, target: 1200, cost: 3000000,  mult: 1.27 },
-    { tier: 14, cap: 1600, target: 1600, cost: 5500000,  mult: 1.31 },
-    { tier: 15, cap: 2000, target: 2000, cost: 10000000, mult: 1.35 }
+    { tier: 13, cap: 1200, target: 1200, cost: 2000000,  diamonds: 800,  mult: 1.27 },
+    { tier: 14, cap: 1600, target: 1600, cost: 3500000,  diamonds: 1500, mult: 1.31 },
+    { tier: 15, cap: 2000, target: 2000, cost: 6000000,  diamonds: 3000, mult: 1.35 }
   ];
   const BASKET_CAP_DEFAULT = BASKET_TIERS[0].cap;
   const BASKET_CAP_MAX = BASKET_TIERS[BASKET_TIERS.length - 1].cap;
@@ -8293,7 +8297,8 @@
   const TANK_COUNT = 3;
   const TANK_FISH_PER = 10;
   const TANK_DECOR_PER = 6;
-  const TANK_UNLOCK_COSTS = [0, 300000, 5000000];
+  const TANK_UNLOCK_COSTS = [0, 300000, 3000000];
+  const TANK_UNLOCK_DIAMONDS = [0, 0, 1500];   // 后期大额支出分一部分给钻石 (2026-12-19 平衡)
   const TANK_NAMES = ['一号缸', '二号缸', '三号缸'];
   const TANK_BACKGROUNDS = [
     {
@@ -9039,7 +9044,7 @@
       prefix: '土卫六',
       icon: 'titan_methane',
       tagline: '橙霾黑湖土星环影',
-      unlock: { rodLv: 20, coins: 25000000, diamonds: 2200 },
+      unlock: { rodLv: 20, coins: 15000000, diamonds: 5000 },
       palette: {
         sky0: '#5A2413', sky1: '#F4B968',
         water0: '#332015', water1: '#1C110C', water2: '#0E0806',
@@ -9078,7 +9083,7 @@
       prefix: '碎星海',
       icon: 'asteroid_belt',
       tagline: '失重水团碎星漂流',
-      unlock: { rodLv: 20, coins: 50000000, diamonds: 3000 },
+      unlock: { rodLv: 20, coins: 30000000, diamonds: 8000 },
       palette: {
         sky0: '#070A1E', sky1: '#232A63',
         water0: '#5FD3E8', water1: '#1E7FA8', water2: '#0E4A75',
@@ -9185,8 +9190,8 @@
       tank: { tanks: [0, 1, 2].map(() => ({ fish: [], placedDecors: [], bgId: 'classic' })),
               unlocked: 1, active: 0, ownedDecors: [], ownedBgs: ['classic'] },
       batchSellRarities: [...DEFAULT_BATCH_SELL_RARITIES],
-      batchProtectPremium: true,
-      batchProtectHidden: true,
+      batchProtectAptitude: 1,       // 1/2/3 = 该资质以上保护, 99 = 不按资质保护
+      batchProtectTopRarity: true,   // 仙品+神品永远不批卖
       tutorialCompleted: false,
       tutorialCatchStep: 0,
       savedAt: 0
@@ -9410,8 +9415,13 @@
     const batchSellRarities = Array.isArray(parsed.batchSellRarities)
       ? Array.from(new Set(parsed.batchSellRarities.filter(r => RARITY_ORDER.includes(r))))
       : [...DEFAULT_BATCH_SELL_RARITIES];
-    const batchProtectPremium = parsed.batchProtectPremium === false ? false : true;
-    const batchProtectHidden = parsed.batchProtectHidden === false ? false : true;
+    // 保护改可选门槛 (2026-12-19): 老存档两个开关折算过来, 选择跟存档走
+    const batchProtectAptitude = [1, 2, 3, 99].includes(parsed.batchProtectAptitude)
+      ? parsed.batchProtectAptitude
+      : (parsed.batchProtectPremium === false ? 99 : 1);
+    const batchProtectTopRarity = typeof parsed.batchProtectTopRarity === 'boolean'
+      ? parsed.batchProtectTopRarity
+      : parsed.batchProtectHidden !== false;
 
     // Equipped rod level
     const rawEquippedRod = Number(parsed.equippedRodLevel);
@@ -9652,8 +9662,8 @@
       baitStock,
       tank,
       batchSellRarities,
-      batchProtectPremium,
-      batchProtectHidden,
+      batchProtectAptitude,
+      batchProtectTopRarity,
       tutorialCompleted,
       tutorialCatchStep,
       savedAt: toNonNegInt(parsed.savedAt, 0)
@@ -15900,14 +15910,15 @@
     }
   }
 
-  // Base rarity weights (sum = 100.0): Mythic (0.9%) sits cleanly between Legendary (2.9%) and Hidden (0.40%)
+  // 基础权重 (2026-12-19 平衡): 稀有加成删掉后免费饵回到裸权重, 凡品 53.6% 过半太素。
+  // 凡品压到 43.9%, 腾出来的分给上品到仙品, 神品权重不动 (免费饵约 0.42%, 神品饵约 4.0%)。
   const BASE_RARITY_WEIGHTS = {
-    common: 53.6,
-    rare: 23.8,
-    scarce: 12.0,
-    epic: 6.4,
-    legendary: 2.9,
-    mythic: 0.9,
+    common: 42.0,
+    rare: 26.0,
+    scarce: 14.5,
+    epic: 8.0,
+    legendary: 3.6,
+    mythic: 1.1,
     hidden: 0.4
   };
   const BOOSTABLE_RARITIES = ['common', 'rare', 'scarce', 'epic', 'legendary', 'mythic'];
@@ -16645,7 +16656,7 @@
       list.splice(idx, 1);
     } else {
       list.push(rarity);
-      if (rarity === 'hidden' && (state.batchProtectHidden !== false || state.batchProtectPremium !== false)) {
+      if (rarity === 'hidden' && (state.batchProtectTopRarity !== false || (state.batchProtectAptitude || 1) <= 1)) {
         showToast('神品受保护中', 'warn', 'shield');
       }
     }
@@ -16655,12 +16666,14 @@
 
   function toggleBatchProtect(kind) {
     resetBatchSellConfirm();
-    if (kind === 'premium') {
-      state.batchProtectPremium = state.batchProtectPremium === false ? true : false;
-      showToast(state.batchProtectPremium ? '已保护略有灵性以上' : '已取消高资质保护', state.batchProtectPremium ? 'good' : 'warn', 'shield');
-    } else if (kind === 'hidden') {
-      state.batchProtectHidden = state.batchProtectHidden === false ? true : false;
-      showToast(state.batchProtectHidden ? '已保护神品' : '已取消神品保护', state.batchProtectHidden ? 'good' : 'warn', 'shield');
+    if (kind === 'top') {
+      state.batchProtectTopRarity = state.batchProtectTopRarity === false ? true : false;
+      showToast(state.batchProtectTopRarity ? '仙品和神品不会被批量卖掉' : '已取消仙品神品保护', state.batchProtectTopRarity ? 'good' : 'warn', 'shield');
+    } else {
+      const v = Number(kind);
+      if (![1, 2, 3, 99].includes(v)) return;
+      state.batchProtectAptitude = v;
+      showToast(v === 99 ? '不按资质保护' : `保护${APTITUDE_NAMES[v]}以上`, v === 99 ? 'warn' : 'good', 'shield');
     }
     SFX.uiClick();
     saveState();
@@ -16669,11 +16682,9 @@
 
   function isFishProtectedFromBatchSell(item, fish) {
     if (!fish) return true;
-    const isHid = fish.rarity === 'hidden';
-    const isPrem = isHid || Boolean(item.isPremium);
-    if (isHid && state.batchProtectHidden !== false) return true;
-    if (isPrem && state.batchProtectPremium !== false) return true;
-    return false;
+    if (state.batchProtectTopRarity !== false && (fish.rarity === 'hidden' || fish.rarity === 'mythic')) return true;
+    const gate = [1, 2, 3, 99].includes(state.batchProtectAptitude) ? state.batchProtectAptitude : 1;
+    return getItemAptitude(item) >= gate;
   }
 
   function getBatchSellStats() {
@@ -16704,7 +16715,7 @@
           selectedCount += 1;
           selectedValue += item.price;
           selectedDiamonds += getFishDiamondYield(fish.rarity, getItemAptitude(item), item.sceneId ?? null);
-          if (fish.rarity === 'hidden' || item.isPremium) {
+          if (fish.rarity === 'hidden' || fish.rarity === 'mythic' || getItemAptitude(item) >= 2) {   // 二次确认只拦真稀罕的, 主动放行的略有灵性不唠叨
             unprotectedSpecialCount += 1;
           }
         }
@@ -16915,7 +16926,12 @@
       showToast(`金币不足，还差 ${formatCoins(nextExp.cost - state.coins)} 金`, 'warn', 'coin');
       return;
     }
+    if ((nextExp.diamonds || 0) > state.diamonds) {
+      showToast(`钻石不足，还差 ${nextExp.diamonds - state.diamonds} 钻`, 'warn', 'diamond');
+      return;
+    }
     addCoins(-nextExp.cost);
+    if (nextExp.diamonds) addDiamonds(-nextExp.diamonds);
     state.basketCapacity = nextExp.cap;
     SFX.upgrade();
     saveState();
@@ -17240,11 +17256,17 @@
     const n = getUnlockedTankCount();
     if (n >= TANK_COUNT) { showToast('三个鱼缸都开了', 'gold', 'trophy'); return; }
     const cost = TANK_UNLOCK_COSTS[n];
+    const dia = TANK_UNLOCK_DIAMONDS[n] || 0;
     if (state.coins < cost) {
       showToast(`金币不足，开${TANK_NAMES[n]}还差 ${formatCoins(cost - state.coins)} 金`, 'warn', 'coin');
       return;
     }
+    if (state.diamonds < dia) {
+      showToast(`钻石不足，开${TANK_NAMES[n]}还差 ${dia - state.diamonds} 钻`, 'warn', 'diamond');
+      return;
+    }
     addCoins(-cost);
+    if (dia) addDiamonds(-dia);
     state.tank.unlocked = n + 1;
     state.tank.active = n;
     SFX.upgrade();
@@ -17453,7 +17475,7 @@
           <div>${TANK_NAMES[activeIdx]}还没开</div>
           <small>10 条鱼位 · 6 个装扮位</small>
           ${activeIdx === unlockedN
-            ? `<button type="button" class="ui-btn ui-btn-yellow" data-tank-unlock="${activeIdx}" ${state.coins >= TANK_UNLOCK_COSTS[activeIdx] ? '' : 'disabled'}>${UI_ICONS.coin}<span>开${TANK_NAMES[activeIdx]}（${formatCoins(TANK_UNLOCK_COSTS[activeIdx])} 金）</span></button>`
+            ? `<button type="button" class="ui-btn ui-btn-yellow" data-tank-unlock="${activeIdx}" ${state.coins >= TANK_UNLOCK_COSTS[activeIdx] && state.diamonds >= (TANK_UNLOCK_DIAMONDS[activeIdx] || 0) ? '' : 'disabled'}>${UI_ICONS.coin}<span>开${TANK_NAMES[activeIdx]}（${formatCoins(TANK_UNLOCK_COSTS[activeIdx])} 金${TANK_UNLOCK_DIAMONDS[activeIdx] ? ` + ${TANK_UNLOCK_DIAMONDS[activeIdx]} 钻` : ''}）</span></button>`
             : `<small>先开${TANK_NAMES[unlockedN]}</small>`}
         </div>` : '';
     }
@@ -17479,7 +17501,7 @@
 
     if (tankSubTab === 'upgrade') {
       const nextTankIdx = unlockedN < TANK_COUNT ? unlockedN : null;
-      const canBuyCap = Boolean(nextTankIdx !== null && state.coins >= TANK_UNLOCK_COSTS[nextTankIdx]);
+      const canBuyCap = Boolean(nextTankIdx !== null && state.coins >= TANK_UNLOCK_COSTS[nextTankIdx] && state.diamonds >= (TANK_UNLOCK_DIAMONDS[nextTankIdx] || 0));
       const capStepsHtml = TANK_NAMES.map((n, i) => {
         const cls = i < unlockedN ? 'done' : (i === nextTankIdx ? 'next' : '');
         return `<span class="tank-up-step-chip ${cls}">${n}·${i === 0 ? '初始' : formatCoins(TANK_UNLOCK_COSTS[i])}</span>`;
@@ -17518,7 +17540,7 @@
             </div>
             <div class="tank-up-steps">${capStepsHtml}</div>
             ${nextTankIdx !== null
-              ? `<button type="button" class="ui-btn ui-btn-yellow" data-tank-upgrade="cap" ${canBuyCap ? '' : 'disabled'}>${UI_ICONS.coin}<span>开${TANK_NAMES[nextTankIdx]}（消耗 ${formatCoins(TANK_UNLOCK_COSTS[nextTankIdx])} 金）</span></button>`
+              ? `<button type="button" class="ui-btn ui-btn-yellow" data-tank-upgrade="cap" ${canBuyCap ? '' : 'disabled'}>${UI_ICONS.coin}<span>开${TANK_NAMES[nextTankIdx]}（${formatCoins(TANK_UNLOCK_COSTS[nextTankIdx])} 金${TANK_UNLOCK_DIAMONDS[nextTankIdx] ? ` + ${TANK_UNLOCK_DIAMONDS[nextTankIdx]} 钻` : ''}）</span></button>`
               : `<button type="button" class="ui-btn ui-btn-default" disabled>${UI_ICONS.trophy}<span>三个鱼缸都开了</span></button>`}
           </div>
 
@@ -19380,15 +19402,15 @@
       return s + (f ? getFishDiamondYield(f.rarity, getItemAptitude(it), it.sceneId ?? null) : 0);
     }, 0);
     const { selectedSet, countsByRarity, sellableByRarity, selectedCount, selectedValue, selectedDiamonds, protectedSkipped, unprotectedSpecialCount } = getBatchSellStats();
-    const protPrem = state.batchProtectPremium !== false;
-    const protHid = state.batchProtectHidden !== false;
+    const protGate = [1, 2, 3, 99].includes(state.batchProtectAptitude) ? state.batchProtectAptitude : 1;
+    const protTop = state.batchProtectTopRarity !== false;
     const isConfirmingDanger = unprotectedSpecialCount > 0 && Date.now() < batchSellConfirmUntil;
 
     dom.basketSummaryTitle.innerHTML = `${UI_ICONS.basketIco}<span>${count}/${cap}</span><span class="basket-tier-pill">Lv.${curTier.tier}</span>`;
     dom.basketSummarySub.title = `总估价：${formatCoinsExact(totalValue)} 金币${totalDiamonds > 0 ? ` · ${totalDiamonds} 钻` : ''}`;
     dom.basketSummarySub.innerHTML = `${UI_ICONS.coin}<span>${formatCoins(totalValue)}</span>${totalDiamonds > 0 ? ` ${UI_ICONS.diamond}<span>${totalDiamonds}</span>` : ''}`;
 
-    const canExpand = Boolean(nextExp && state.coins >= nextExp.cost);
+    const canExpand = Boolean(nextExp && state.coins >= nextExp.cost && state.diamonds >= (nextExp.diamonds || 0));
     if (dom.basketExpandSlot) {
       dom.basketExpandSlot.innerHTML = `<button type="button" class="basket-tiers-toggle-btn${basketTiersExpanded ? ' active' : ''}" data-toggle-basket-tiers="1" title="查看全部 ${BASKET_TIERS.length} 级鱼篓容量">${basketTiersExpanded ? '收起档位' : '全部档位'}</button>`;
     }
@@ -19402,11 +19424,10 @@
               <div class="basket-up-lv-row">
                 <span class="basket-up-badge">Lv.${curTier.tier} → Lv.${nextExp.tier}</span>
                 <span class="basket-up-cap-txt">${cap} → ${nextExp.cap} 条</span>
-                <span class="basket-up-cap-delta">+${capDelta}</span>
               </div>
             </div>
             <div class="basket-up-actions">
-              <button type="button" class="ui-btn ui-btn-yellow basket-up-btn" id="expandBasketBtn" ${canExpand ? '' : 'disabled'} title="消耗 ${formatCoinsExact(nextExp.cost)} 金币升级鱼篓">${UI_ICONS.coin}<span>${formatCoins(nextExp.cost)} 升级</span></button>
+              <button type="button" class="ui-btn ui-btn-yellow basket-up-btn" id="expandBasketBtn" ${canExpand ? '' : 'disabled'} title="消耗 ${formatCoinsExact(nextExp.cost)} 金币${nextExp.diamonds ? `和 ${nextExp.diamonds} 钻` : ''}升级鱼篓">${UI_ICONS.coin}<span>${formatCoins(nextExp.cost)}${nextExp.diamonds ? ` + ${nextExp.diamonds}钻` : ''} 升级</span></button>
             </div>
           </div>
         `
@@ -19434,7 +19455,7 @@
                 <div class="basket-tier-cell ${cls}" title="Lv.${t.tier} · 容量 ${t.cap} 条 · ${t.cost > 0 ? `${formatCoinsExact(t.cost)} 金` : '初始'}">
                   <div class="bt-top"><span>Lv.${t.tier}</span><span>${isCur ? '当前' : (isDone ? '已达' : '')}</span></div>
                   <div class="bt-mid">${t.cap} 条</div>
-                  <div class="bt-cost">${t.cost > 0 ? `${formatCoins(t.cost)} 金` : '初始'}</div>
+                  <div class="bt-cost">${t.cost > 0 ? `${formatCoins(t.cost)}金${t.diamonds ? `+${t.diamonds}钻` : ''}` : '初始'}</div>
                 </div>
               `;
             }).join('')}
@@ -19473,7 +19494,7 @@
         const checked = selectedSet.has(r);
         const totalCnt = countsByRarity[r] || 0;
         const sellCnt = sellableByRarity[r] || 0;
-        const isHiddenLocked = r === 'hidden' && (protHid || protPrem);
+        const isHiddenLocked = r === 'hidden' && (protTop || protGate <= 1);
         const labelHtml = r === 'hidden'
           ? `<span class="r-hidden-txt">${info.label}</span>`
           : `<span>${info.label}</span>`;
@@ -19499,18 +19520,21 @@
       }).join('');
     }
 
-    // Explicit Premium & Hidden Protection Toggle Bar
+    // 批量卖保护: 资质门槛四选一 + 仙品神品开关, 选择存进存档
     if (dom.batchProtectBar) {
-      dom.batchProtectBar.innerHTML = `
-        <button type="button" class="batch-protect-chip ${protPrem ? '' : 'is-off'}" data-batch-protect="premium" aria-pressed="${protPrem ? 'true' : 'false'}">
-          <span class="bp-left">${UI_ICONS.shield}<span>保护略有灵性以上</span></span>
-          <span class="bp-state">${protPrem ? '已保护' : '未保护'}</span>
-        </button>
-        <button type="button" class="batch-protect-chip ${protHid ? '' : 'is-off'}" data-batch-protect="hidden" aria-pressed="${protHid ? 'true' : 'false'}">
-          <span class="bp-left">${UI_ICONS.shield}<span>保护神品</span></span>
-          <span class="bp-state">${protHid ? '已保护' : '未保护'}</span>
-        </button>
-      `;
+      const gates = [
+        { v: 99, label: '不保护' },
+        { v: 1, label: '略有灵性+' },
+        { v: 2, label: '出类拔萃+' },
+        { v: 3, label: '天赋异禀+' }
+      ];
+      dom.batchProtectBar.innerHTML = gates.map(g => `
+        <button type="button" class="batch-protect-chip bp-opt ${protGate === g.v ? 'is-on' : ''}" data-batch-protect="${g.v}" aria-pressed="${protGate === g.v ? 'true' : 'false'}" title="${g.v === 99 ? '不按资质保护' : `保护${APTITUDE_NAMES[g.v]}以上`}">${g.v === 99 ? '' : renderAptitudeIcon(g.v, 15)}<span>${g.label}</span></button>
+      `).join('') + `
+        <button type="button" class="batch-protect-chip bp-wide ${protTop ? '' : 'is-off'}" data-batch-protect="top" aria-pressed="${protTop ? 'true' : 'false'}">
+          <span class="bp-left">${UI_ICONS.shield}<span>仙品和神品永远不批量卖</span></span>
+          <span class="bp-state">${protTop ? '已保护' : '未保护'}</span>
+        </button>`;
     }
 
     if (dom.batchSellPreview) {
@@ -20347,9 +20371,20 @@
     if (!dom.announceModalBody) return;
     const versions = [
       {
-        version: 'v3.0.0',
+        version: 'v3.0.1',
         isCurrent: true,
         tag: '当前版本 · 本次更新',
+        items: [
+          { ico: UI_ICONS.prism, title: '凡品没那么多了', desc: '免费饵的凡品从五成多降到四成出头，腾出来的概率分给了上品到仙品。神品的概率没动。' },
+          { ico: UI_ICONS.diamond, title: '钻石有地方花了', desc: '仙品饵改收 2 钻，神品饵 6 钻；太空两张图、鱼篓高等级和三号鱼缸的金币价都降了，一部分改收钻石。攒太空图不用再卡金币。' },
+          { ico: UI_ICONS.shield, title: '批量卖保护能自己选了', desc: '保护门槛四档可选，还能单独开「仙品和神品永远不批量卖」。之前钱总锁在鱼篓里卖不出去，现在你说了算。' },
+          { ico: UI_ICONS.basketIco, title: '小修', desc: '鱼篓扩容卡的按钮不再挡字。' }
+        ]
+      },
+      {
+        version: 'v3.0.0',
+        isCurrent: false,
+        tag: '历史版本',
         items: [
           { ico: UI_ICONS.prism, title: '品阶与资质，全新两条线', desc: '鱼有多珍贵看品阶：凡品、上品、精品、极品、玄品、仙品、神品，图标换成了丹丸，玄品往上丹头有星。这条鱼本身多有天赋看资质：平平无奇、略有灵性、出类拔萃、天赋异禀、鱼中龙凤，图标是一朵莲花。暴击越高，资质越好，完美收竿这一竿暴击再 +20。' },
           { ico: UI_ICONS.sparkGold, title: '每张图的神品都有自己的样子', desc: '神品不再是换个底色的彩虹条纹。克拉肯湖主是斜套土星环的章鱼，森灵祖鲲背上长着整座小森林，混沌鲲肚子里有个黑洞，开明兽是三头的虎纹神鱼。四角星的眼睛还是神品的招牌。' },
